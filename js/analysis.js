@@ -142,19 +142,23 @@ export function summarize(a, audibleDb) {
       vals.push(a.centroid[f]);
     }
   }
+  const sorted = Float64Array.from(vals).sort();
   return {
     audible,
     audibleCount: vals.length,
-    medianCentroid: median(vals),
+    medianCentroid: percentile(sorted, 0.5),
+    p10Centroid: percentile(sorted, 0.1),
+    p90Centroid: percentile(sorted, 0.9),
     attackMs: a.envelope.attackMs,
   };
 }
 
-function median(arr) {
-  if (!arr.length) return NaN;
-  const s = Float64Array.from(arr).sort();
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+/** Linear-interpolated percentile of an already-sorted array (q in 0..1). */
+function percentile(sorted, q) {
+  if (!sorted.length) return NaN;
+  const pos = q * (sorted.length - 1);
+  const lo = Math.floor(pos), hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
 }
 
 /** Index of the STFT frame whose center is closest to time t (seconds). */

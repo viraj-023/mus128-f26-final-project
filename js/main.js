@@ -1,5 +1,5 @@
 // App wiring: load a pair of clips, analyse them, draw them, and play them back.
-import { toMono, analyze, summarize, frameAt } from './analysis.js';
+import { toMono, analyze, summarize, frameAt, MAX_SECONDS } from './analysis.js';
 import { drawSpectrogram, drawEnvelope, formatHz } from './render.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -11,7 +11,12 @@ const ui = {
   audibleDb: $('#audibleDb'),
   audibleOut: $('#audibleOut'),
   verdict: $('#verdict'),
+  listenFirst: $('#listenFirst'),
+  guessButtons: [...document.querySelectorAll('#guess button[data-guess]')],
+  guessResult: $('#guessResult'),
 };
+
+let guess = null; // 'A' | 'B' | 'same' once the listener has answered
 
 const slots = {
   A: makeSlot($('#panelA')),
@@ -27,6 +32,7 @@ function makeSlot(panel) {
     desc: $('.clip-desc', panel),
     live: $('.live-centroid', panel),
     play: $('button.play', panel),
+    upload: $('label.upload input', panel),
     clip: null,      // { samples, sr, name, desc }
     analysis: null,
     summary: null,
@@ -120,6 +126,9 @@ function updateResults() {
   set('attB', b ? b.attackMs.toFixed(0) + ' ms' : '—');
   set('cenA', a ? formatHz(a.medianCentroid) : '—');
   set('cenB', b ? formatHz(b.medianCentroid) : '—');
+  const spread = (x) => (x ? `${formatHz(x.p10Centroid)} – ${formatHz(x.p90Centroid)}` : '—');
+  set('sprA', spread(a));
+  set('sprB', spread(b));
   if (!a || !b) { set('attD', '—'); set('cenD', '—'); ui.verdict.textContent = ''; return; }
 
   const dAtt = b.attackMs - a.attackMs;
@@ -205,6 +214,7 @@ async function loadManifest() {
 
 async function loadPair(pair) {
   stopPlayback();
+  resetGuess();
   ui.verdict.textContent = 'Analysing…';
   for (const key of ['A', 'B']) {
     const spec = pair[key.toLowerCase()];
@@ -226,10 +236,70 @@ async function loadPair(pair) {
 
 function setClip(key, clip) {
   const s = slots[key];
+  normalize(clip.samples, 0.8); // equal peak level, so loudness doesn't pass for brightness
   s.clip = clip;
   s.analysis = analyze(clip.samples, clip.sr);
   s.summary = summarize(s.analysis, +ui.audibleDb.value);
   s.play.disabled = false;
+}
+
+// ---- upload -------------------------------------------------------------------------------
+async function uploadClip(key, file) {
+  const s = slots[key];
+  stopPlayback();
+  s.name.textContent = file.name;
+  s.desc.textContent = 'Decoding…';
+  try {
+    const decoded = await getCtx().decodeAudioData(await file.arrayBuffer());
+    const clip = toMono(decoded);
+    const cut = decoded.duration > MAX_SECONDS ? ` (first ${MAX_SECONDS} s of ${decoded.duration.toFixed(1)} s analysed)` : '';
+    setClip(key, clip);
+    s.desc.textContent = 'Your upload' + cut + '. It stays on your computer.';
+  } catch (err) {
+    console.error(err);
+    s.clip = s.analysis = s.summary = null;
+    s.play.disabled = true;
+    s.desc.textContent = '⚠ Could not decode this file. Try WAV or MP3.';
+  }
+  if (!ui.pairSelect.querySelector('option[value="custom"]')) ui.pairSelect.add(new Option('Your uploads', 'custom'));
+  ui.pairSelect.value = 'custom';
+  resetGuess();
+  updateResults();
+  redraw();
+}
+
+// ---- listen first ---------------------------------------------------------------------------
+function updateConcealed() {
+  document.body.classList.toggle('listen-first', ui.listenFirst.checked);
+  document.body.classList.toggle('concealed', ui.listenFirst.checked && !guess);
+}
+
+function resetGuess() {
+  guess = null;
+  for (const b of ui.guessButtons) { b.disabled = false; b.classList.remove('picked'); }
+  ui.guessResult.textContent = '';
+  updateConcealed();
+}
+
+function makeGuess(g) {
+  const a = slots.A.summary, b = slots.B.summary;
+  if (!a || !b) return;
+  guess = g;
+  for (const btn of ui.guessButtons) {
+    btn.disabled = true;
+    btn.classList.toggle('picked', btn.dataset.guess === g);
+  }
+  const ratio = b.medianCentroid / a.medianCentroid;
+  const truth = ratio >= 1.1 ? 'B' : ratio <= 1 / 1.1 ? 'A' : 'same';
+  const said = g === 'same' ? 'about the same' : `${g} is brighter`;
+  const measured = truth === 'same'
+    ? `the median centroids are within 10% of each other (${formatHz(a.medianCentroid)} vs ${formatHz(b.medianCentroid)})`
+    : `${truth}'s median centroid is higher (${formatHz(truth === 'A' ? a.medianCentroid : b.medianCentroid)} vs ${formatHz(truth === 'A' ? b.medianCentroid : a.medianCentroid)})`;
+  ui.guessResult.textContent = g === truth
+    ? `You said ${said}, and the measurement agrees: ${measured}.`
+    : `You said ${said}, but ${measured}. Look at the plots: what might your ear be hearing that the median misses?`;
+  updateConcealed();
+  redraw();
 }
 
 // ---- events -------------------------------------------------------------------------------
@@ -242,12 +312,25 @@ ui.audibleDb.addEventListener('input', () => {
   updateResults();
   redraw();
 });
-ui.pairSelect.addEventListener('change', () => loadPair(pairs[ui.pairSelect.selectedIndex]));
+ui.pairSelect.addEventListener('change', () => {
+  const pair = pairs.find((p) => p.id === ui.pairSelect.value);
+  if (pair) loadPair(pair);
+});
+for (const key of Object.keys(slots)) {
+  slots[key].upload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    e.target.value = ''; // allow re-uploading the same file
+    if (file) uploadClip(key, file);
+  });
+}
+ui.listenFirst.addEventListener('change', updateConcealed);
+for (const btn of ui.guessButtons) btn.addEventListener('click', () => makeGuess(btn.dataset.guess));
 let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 100); });
 
 // ---- start ---------------------------------------------------------------------------------
 (async function init() {
+  updateConcealed();
   for (const s of Object.values(slots)) s.play.disabled = true;
   await loadManifest();
   ui.pairSelect.innerHTML = '';

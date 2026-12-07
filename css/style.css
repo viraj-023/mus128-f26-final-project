@@ -80,3 +80,53 @@ thead th { color: var(--muted); font-weight: 600; }
 .c-peak { color: var(--peak); }
 
 footer { color: var(--muted); font-size: 0.85rem; padding: 24px 16px 40px; }
+
+/* ---- help ---- */
+.help {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 16px; margin-bottom: 16px;
+}
+.help summary, .hides summary { cursor: pointer; font-weight: 600; }
+.help ol { margin: 8px 0; padding-left: 20px; }
+.help li { margin-bottom: 4px; }
+.note { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+.hides { margin-top: 10px; }
+.hides p { margin: 6px 0; }
+
+/* ---- upload ---- */
+label.upload {
+  font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+  cursor: pointer; background: var(--surface);
+}
+label.upload:hover { border-color: var(--muted); }
+label.upload input { display: none; }
+
+/* ---- listen-first: hide analysis until a guess ---- */
+.viz { position: relative; }
+.cover {
+  display: none; position: absolute; inset: 0; border-radius: 6px;
+  background: repeating-linear-gradient(45deg, var(--bg), var(--bg) 10px, var(--surface) 10px, var(--surface) 20px);
+  color: var(--muted); align-items: center; justify-content: center; text-align: center; padding: 16px;
+  border: 1px dashed var(--border);
+}
+body.concealed .cover { display: flex; }
+body.concealed .analysis-only { visibility: hidden; }
+body.concealed .results td { color: transparent; text-shadow: 0 0 8px rgba(128,128,128,0.6); }
+body.concealed .verdict { visibility: hidden; }
+
+.guess {
+  margin-top: 16px; background: var(--surface); border: 2px solid var(--median); border-radius: 10px; padding: 12px 16px;
+}
+body:not(.listen-first) .guess { display: none; }
+.guess-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.guess-buttons button {
+  font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer;
+}
+.guess-buttons button.picked { background: var(--text); color: var(--bg); }
+.guess-buttons button:disabled:not(.picked) { opacity: 0.5; cursor: default; }
+.guess-result { margin: 10px 0 0; min-height: 1.2em; }
+
+.table-wrap { overflow-x: auto; }
+tr.sub th, tr.sub td { color: var(--muted); font-size: 0.9rem; }
+.verdict.match { font-weight: 600; }
