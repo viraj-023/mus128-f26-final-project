@@ -190,6 +190,20 @@ export function drawSpectrogram(canvas, a, summary, opts) {
   ctx.textBaseline = 'top';
   for (const t of timeTicks(opts.tMax)) ctx.fillText(t + 's', xOf(t), r.y + r.h + 4);
 
+  // median centroid line, drawn UNDER the centroid curve: for a steady sound the two coincide,
+  // and the per-frame curve is the thing to see.
+  if (opts.showMedian && Number.isFinite(summary.medianCentroid)) {
+    const y = yOf(summary.medianCentroid);
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#f59f00';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(r.x, y);
+    ctx.lineTo(r.x + r.w, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
   // centroid curve: bold where audible, faint elsewhere.
   // During playback it is traced live: only the part up to the playhead is drawn.
   const until = opts.playTime == null ? Infinity : opts.playTime;
@@ -212,23 +226,15 @@ export function drawSpectrogram(canvas, a, summary, opts) {
         ctx.lineWidth = 4;
       } else {
         ctx.strokeStyle = aud ? '#fff' : 'rgba(255,255,255,0.3)';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = aud ? 2.5 : 2;
       }
       ctx.stroke();
     }
   }
 
-  // median centroid line
+  // median label last, so it stays readable on top of everything
   if (opts.showMedian && Number.isFinite(summary.medianCentroid)) {
     const y = yOf(summary.medianCentroid);
-    ctx.setLineDash([6, 4]);
-    ctx.strokeStyle = '#f59f00';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(r.x, y);
-    ctx.lineTo(r.x + r.w, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
     ctx.fillStyle = '#f59f00';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
