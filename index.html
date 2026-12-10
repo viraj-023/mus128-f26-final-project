@@ -11,22 +11,23 @@
     <h1>Same Attack, Different Brightness</h1>
     <p class="lede">
       Two sounds can start the same way and still sound very different.
-      <strong>Attack time</strong> measures how fast a sound reaches full loudness.
-      <strong>Spectral centroid</strong> is the "center of mass" of its spectrum, and higher means brighter.
-      Pick a pair, listen, and compare what you hear with what the numbers say.
+      <strong>Attack time</strong> measures how fast a sound reaches its full loudness.
+      <strong>Median spectral centroid</strong> is the "center of mass" of its sound spectrum, and a higher median means brighter.
+      Both these measurements reduce a sound to only one number. Pick a pair, listen, make a guess if you want to, and compare what you hear with what the numbers say.
     </p>
 
     <details class="help" open>
       <summary>How to use</summary>
       <ol>
-        <li><b>Pick a pair</b> from the menu, or load your own file into slot A or B with <b>Upload</b>
+        <li><b>Pick a pair</b> of two sounds from the menu, or load your own file into slot A or B with <b>Upload</b>
           (WAV, MP3, OGG or FLAC; only the first 10 seconds are used). Your file never leaves your computer,
           because all analysis runs in your browser.
           <span class="upload-tips">For a fair comparison, give both clips <b>the same note</b> (a higher pitch
           alone raises the centroid), <b>one note per clip</b>, a <b>quiet room</b> (hiss makes a sound measure
-          brighter), and use WAV if you can. The app warns you when a clip looks noisy or holds several notes.</span></li>
+          brighter), and use the WAV file format if you can. The app warns you when a clip looks noisy or holds several notes.</span></li>
         <li><b>Listen first.</b> With "Listen first" on, the plots and numbers stay hidden. Play A and B
-          (as many times as you like), then answer <i>"Which sounds brighter?"</i></li>
+          (as many times as you like), then answer <i>"Which sounds brighter?"</i>
+          Optionally, you can uncheck the "Listen first" option to reveal the two spectrograms.</li> 
         <li><b>Compare.</b> The plots and measurements appear, along with whether the measurement agrees with your ear.</li>
         <li><b>Explore.</b> Watch the white centroid line move during playback, switch the frequency axis between
           log and linear, and drag the <i>Audible part</i> slider to see how much the "single number" depends on
@@ -113,7 +114,7 @@
     <section class="results" aria-label="Measurements">
       <h2>Measurements</h2>
       <p class="intro">The experiment boils each clip down to two numbers. <b>Attack time</b> says how quickly
-        the sound reaches full loudness, and the <b>median spectral centroid</b> says how bright it is overall.
+        the sound reaches full loudness, and the <b>median spectral centroid</b> tells listeners how bright the sound is overall.
         If the pair is chosen well, the first row should be close and the second should not.</p>
       <div class="table-wrap">
         <table>
@@ -135,7 +136,7 @@
       <h3>The spectrogram</h3>
       <p>The large dark plot is a spectrogram: a picture of which frequencies are present at each moment. Time runs
         from left to right and pitch from low (bottom) to high (top). The app cuts the sound into short overlapping
-        slices of about 45 ms and measures how strong each frequency is in every slice. That strength is shown as
+        slices of about 45 ms (called frames) and measures how strong each frequency is in every slice. That strength is shown as
         colour, on a decibel scale relative to the loudest point in the clip. Black means nothing is there (80 dB or
         more below the peak), purple is faint, red and orange are strong, and pale yellow is the strongest. A pitched
         note shows up as a stack of horizontal stripes: the lowest is the fundamental and the ones above it are its
@@ -192,7 +193,7 @@
   </main>
 
   <footer>
-    <p>MUS128 final project. Analysis runs entirely in your browser (Web Audio API and a hand-written FFT).
+    <p>Music 128 final project. Analysis runs entirely in your browser (Web Audio API and a hand-written FFT).
       Code written with assistance from Claude (Anthropic) via Claude Code.</p>
   </footer>
 
