@@ -208,6 +208,12 @@ const SYNTH_PAIR = {
   label: 'Control: same note, dull vs. bright filter (synthesized)',
   a: { name: 'Sawtooth, low-pass 800 Hz', desc: '220 Hz sawtooth, 20 ms attack, filtered to sound dull.', synth: 800 },
   b: { name: 'Sawtooth, low-pass 8 kHz', desc: 'Identical note and envelope, filtered to keep the bright harmonics.', synth: 8000 },
+  note: 'The control case. These tones are synthesized, so their timbre never changes: every frame has the ' +
+    'same centroid, and the white centroid line sits right on top of the dashed median line. This is the one ' +
+    'situation where the median tells the whole story. In the real recordings the white line moves (a piano or ' +
+    'guitar note gets darker as it rings) and pulls away from the median. Both tones get the identical 20 ms fade-in, ' +
+    'yet the measured attacks differ by a few ms: that small gap comes from how the loudness is smoothed and ' +
+    'thresholded, not from the sound itself.',
 };
 
 let pairs = [SYNTH_PAIR];
