@@ -117,6 +117,16 @@ footer { color: var(--muted); font-size: 0.85rem; padding: 24px 16px 40px; }
 .hides { margin-top: 10px; }
 .hides p { margin: 6px 0; }
 
+/* ---- key to the spectrogram lines (swatches on the spectrogram's black, so they look as they do there) ---- */
+.line-key {
+  display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 16px; margin-bottom: 16px; font-size: 0.9rem;
+}
+.line-key .key-title { font-weight: 600; flex-basis: 100%; }
+.line-key .key-item { display: flex; gap: 8px; align-items: flex-start; flex: 1 1 260px; }
+.line-key svg { flex: none; background: #000; border-radius: 4px; margin-top: 3px; }
+
 /* ---- upload ---- */
 label.upload {
   font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);

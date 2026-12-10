@@ -34,6 +34,23 @@
       </ol>
       <p class="note">Clips are played at the same peak level, so loudness differences don't masquerade as brightness.</p>
     </details>
+
+    <div class="line-key" aria-label="Key to the lines on the spectrogram">
+      <span class="key-title">Lines on the spectrogram</span>
+      <span class="key-item">
+        <svg width="34" height="14" aria-hidden="true"><path d="M2 10 L10 5 L18 8 L26 3 L32 6" stroke="#fff" stroke-width="2.5" fill="none"/></svg>
+        <span><b>Solid white:</b> the spectral centroid, frame by frame.</span>
+      </span>
+      <span class="key-item">
+        <svg width="34" height="14" aria-hidden="true"><path d="M2 10 L10 5 L18 8 L26 3 L32 6" stroke="rgba(255,255,255,0.35)" stroke-width="2" fill="none"/></svg>
+        <span><b>Faded grey:</b> the same line where the sound is too quiet to count (below the <i>Audible part</i>
+          threshold). It is shown, but left out of the median.</span>
+      </span>
+      <span class="key-item">
+        <svg width="34" height="14" aria-hidden="true"><path d="M2 7 H32" stroke="#f59f00" stroke-width="2" stroke-dasharray="6 4"/></svg>
+        <span><b>Dashed orange:</b> the median of the solid part, the clip's single "brightness" number.</span>
+      </span>
+    </div>
   </header>
 
   <main>
