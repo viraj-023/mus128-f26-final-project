@@ -83,7 +83,19 @@ table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-nu
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 thead th { color: var(--muted); font-weight: 600; }
 .verdict { margin: 10px 0 0; }
-.legend ul { margin: 8px 0 0; padding-left: 20px; }
+
+/* Measurements and "Reading the plots" sit side by side on wide screens, stacked on narrow ones. */
+.lower { display: grid; gap: 16px; margin-top: 16px; align-items: start; }
+.lower > .results, .lower > .legend { margin-top: 0; }
+@media (min-width: 900px) {
+  .lower { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lower > .results { position: sticky; top: 16px; } /* stays in view while you read the explanation */
+}
+.results .intro { color: var(--muted); font-size: 0.95rem; margin: 6px 0 0; }
+.results th { font-size: 0.95rem; }
+.legend h3 { font-size: 1rem; margin: 16px 0 4px; }
+.legend p { margin: 0 0 8px; line-height: 1.6; }
+.legend .hides { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
 .c-median { color: var(--median); }
 .c-onset { color: var(--onset); }
 .c-peak { color: var(--peak); }

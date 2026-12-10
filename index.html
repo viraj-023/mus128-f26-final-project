@@ -98,15 +98,19 @@
       <p id="guessResult" class="guess-result"></p>
     </section>
 
+    <div class="lower">
     <section class="results" aria-label="Measurements">
       <h2>Measurements</h2>
+      <p class="intro">The experiment boils each clip down to two numbers. <b>Attack time</b> says how quickly
+        the sound reaches full loudness, and the <b>median spectral centroid</b> says how bright it is overall.
+        If the pair is chosen well, the first row should be close and the second should not.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th></th><th>A</th><th>B</th><th>Difference</th></tr></thead>
           <tbody>
-            <tr><th>Attack time (onset → peak)</th><td id="attA">—</td><td id="attB">—</td><td id="attD">—</td></tr>
-            <tr><th>Median spectral centroid</th><td id="cenA">—</td><td id="cenB">—</td><td id="cenD">—</td></tr>
-            <tr class="sub"><th>Centroid range (10th–90th percentile)</th><td id="sprA">—</td><td id="sprB">—</td><td></td></tr>
+            <tr><th>Attack time</th><td id="attA">—</td><td id="attB">—</td><td id="attD">—</td></tr>
+            <tr><th>Median centroid</th><td id="cenA">—</td><td id="cenB">—</td><td id="cenD">—</td></tr>
+            <tr class="sub"><th>Centroid range<br><small>10th–90th percentile</small></th><td id="sprA">—</td><td id="sprB">—</td><td></td></tr>
           </tbody>
         </table>
       </div>
@@ -116,17 +120,39 @@
 
     <section class="legend" aria-label="How to read the plots">
       <h2>Reading the plots</h2>
-      <ul>
-        <li><b>Spectrogram</b> (top): time left→right, frequency bottom→top, brighter color = more energy.</li>
-        <li><b>White line</b>: spectral centroid, frame by frame, counting only 40 Hz – 10 kHz so background hiss
-          can't drag it up. Faded where the sound is below the audible threshold. During playback the line is
-          traced live, with a dot marking the centroid at that moment; the whole line returns when playback stops.</li>
-        <li><b class="c-median">Dashed line</b>: the median centroid, the single number in the table.</li>
-        <li><b>Envelope</b> (bottom): loudness over time. The shaded region runs from <b class="c-onset">onset</b>
-          (10% of the first note's peak level) to the <b class="c-peak">peak</b> (the moment it first reaches 90%), and
-          that span is the attack time. Rumble below 40 Hz, which you can't hear, is filtered out before measuring.</li>
-      </ul>
-      <details class="hides">
+
+      <h3>The spectrogram</h3>
+      <p>The large dark plot is a spectrogram: a picture of which frequencies are present at each moment. Time runs
+        from left to right and pitch from low (bottom) to high (top). The app cuts the sound into short overlapping
+        slices of about 45 ms and measures how strong each frequency is in every slice. That strength is shown as
+        colour, on a decibel scale relative to the loudest point in the clip. Black means nothing is there (80 dB or
+        more below the peak), purple is faint, red and orange are strong, and pale yellow is the strongest. A pitched
+        note shows up as a stack of horizontal stripes: the lowest is the fundamental and the ones above it are its
+        harmonics. A bright sound keeps more colour high up in that stack.</p>
+
+      <h3>The white line: the spectral centroid</h3>
+      <p>For every slice, the app works out the spectrum's "centre of mass": the average frequency, with each
+        frequency weighted by how strong it is. That is the spectral centroid, and the white line traces it over
+        time. When the high harmonics are strong, the balance point rises and the sound tends to be heard as
+        brighter. Only 40 Hz to 10 kHz is counted, so faint background hiss in the top octave can't drag the line
+        upward. The line turns faint where the sound has dropped below the <i>Audible part</i> threshold; those
+        slices are left out of the summary. While a clip plays, the line is drawn in step with the sound, and a dot
+        marks the centroid at that moment.</p>
+
+      <h3>The dashed line: one number for the whole clip</h3>
+      <p>The <b class="c-median">dashed orange line</b> is the median of the white line over the audible slices.
+        This is the "brightness" number in the table. Using the median rather than the average stops a few unusual
+        slices, such as a noisy click at the start, from moving it much.</p>
+
+      <h3>The loudness strip: attack time</h3>
+      <p>The grey shape under the spectrogram shows how loud the sound is over time, smoothed over 20 ms. The
+        attack is the shaded span between the two markers. It begins at the <b class="c-onset">green</b> onset,
+        where the first note reaches 10% of its peak loudness, and ends at the <b class="c-peak">red</b> marker,
+        where it first reaches 90%. Ending at 90% rather than at the very top matters for held notes, which often
+        keep swelling slowly long after they have audibly begun. Rumble below 40 Hz, which you can't hear, is
+        filtered out first so that it can't distort the curve.</p>
+
+      <details class="hides" open>
         <summary>What does the single number hide?</summary>
         <p>The median centroid squeezes a whole sound into one value. Compare it with the white line: most acoustic
           sounds start bright and get darker as high harmonics die away faster than low ones, so the centroid
@@ -141,6 +167,7 @@
           times brighter than it sounds, even though your ear barely notices the hiss.</p>
       </details>
     </section>
+    </div>
   </main>
 
   <footer>
