@@ -1,3 +1,126 @@
 {
-  "pairs": []
+  "pairs": [
+    {
+      "id": "voice-vowels",
+      "label": "Voice: \"ee\" vs. \"oo\" on the same note",
+      "a": {
+        "file": "ee_sound.m4a",
+        "name": "Sung \"ee\"",
+        "desc": "One sung note on the vowel \"ee\". Recorded for this project.",
+        "start": 0.3,
+        "duration": 1.1
+      },
+      "b": {
+        "file": "oo_sound.m4a",
+        "name": "Sung \"oo\"",
+        "desc": "The same note, same singer, on the vowel \"oo\". Recorded for this project.",
+        "start": 0.4,
+        "duration": 1.1
+      },
+      "note": "Same voice, same note, same kind of start: only the vowel changes. \"ee\" puts a strong band of energy high up (its second formant, roughly 2 kHz), and that pulls the centroid up. Vowels are timbre."
+    },
+    {
+      "id": "mug-strike",
+      "label": "Glass mug: wooden pencil vs. metal pen",
+      "a": {
+        "file": "wooden_pencil_on_glass_mug.m4a",
+        "name": "Wooden pencil on mug",
+        "desc": "A glass mug tapped once with a wooden pencil. Recorded for this project.",
+        "start": 0.73,
+        "duration": 1.1
+      },
+      "b": {
+        "file": "metal_pen_on_glass_mug.m4a",
+        "name": "Metal pen on mug",
+        "desc": "The same mug tapped once with a metal pen. Recorded for this project.",
+        "start": 0.75,
+        "duration": 1.1
+      },
+      "note": "Same mug, so the same ringing pitches, and both attacks are a near-instant strike. The difference is real but small (about 1.2×). Look at the first few frames of each spectrogram: the metal pen's extra brightness is mostly in the click at the start, which the median over the whole clip partly averages away."
+    },
+    {
+      "id": "guitar-dynamics",
+      "label": "Guitar A2: soft (pp) vs. loud (ff) pluck",
+      "a": {
+        "file": "guitar_A2_pp.wav",
+        "name": "Guitar A2, pp",
+        "desc": "Soft pluck on the open A string. University of Iowa Musical Instrument Samples.",
+        "duration": 4
+      },
+      "b": {
+        "file": "guitar_A2_ff.wav",
+        "name": "Guitar A2, ff",
+        "desc": "Hard pluck, same string and note. University of Iowa Musical Instrument Samples.",
+        "duration": 4
+      },
+      "note": "Same string, same note, and near-identical plucks (both attacks are a few tens of ms). A harder pluck excites more high harmonics, so the loud note measures brighter, though only by about 1.15×. Watch both white lines fall as the notes ring: the high harmonics die away first. The median says nothing about that motion. Compare this with the piano pair, where the soft note's recording was too quiet for the measurement to get the direction right."
+    },
+    {
+      "id": "marimba-gyil",
+      "label": "Marimba vs. Ghanaian marimba",
+      "a": {
+        "file": "528065__sassaby__ghanaian-marimba-g1-mp.wav",
+        "name": "Ghanaian marimba, mp",
+        "desc": "One struck note. Freesound #528065 by sassaby.",
+        "duration": 3.2
+      },
+      "b": {
+        "file": "373585__sgossner__marimba-f3-marimba_hit_outrigger_g2_loud_01.wav",
+        "name": "Concert marimba, loud",
+        "desc": "One struck note. Freesound #373585 by sgossner.",
+        "duration": 3.2
+      },
+      "note": "Both are struck bars with near-instant attacks, and the Ghanaian marimba is about an octave LOWER, yet its centroid is more than twice as high. Its rattling, buzzy tone spreads energy far above the fundamental, while the concert marimba's resonators keep it close to a pure tone. Brightness is not the same as pitch."
+    },
+    {
+      "id": "piano-dynamics",
+      "label": "Piano E♭4: loud (ff) vs. soft (pp)",
+      "a": {
+        "file": "piano_Eb4_ff.wav",
+        "name": "Piano E♭4, ff",
+        "desc": "Loud key strike. University of Iowa Musical Instrument Samples.",
+        "duration": 4
+      },
+      "b": {
+        "file": "piano_Eb4_pp.wav",
+        "name": "Piano E♭4, pp",
+        "desc": "Soft key strike, same note. University of Iowa Musical Instrument Samples.",
+        "duration": 4
+      },
+      "note": "A case where the number misleads. A harder hammer strike excites more high harmonics, so most listeners hear ff as brighter, and the attacks really are the same (about 28 ms). But the pp recording is so quiet that above about 2 kHz it is mostly the room's hiss, and the centroid counts that hiss as \"brightness\". The warning on B points this out. Watch B's white line: it starts low at the strike, then climbs as the note fades and the hiss takes over."
+    },
+    {
+      "id": "oboe-clarinet",
+      "label": "Reverse test: oboe vs. E♭ clarinet, same note",
+      "a": {
+        "file": "oboe_Eb5_ff.wav",
+        "name": "Oboe E♭5, ff",
+        "desc": "One held note. University of Iowa Musical Instrument Samples.",
+        "duration": 3.8
+      },
+      "b": {
+        "file": "clarinet_Eb5_ff.wav",
+        "name": "E♭ clarinet E♭5, ff",
+        "desc": "The same note. University of Iowa Musical Instrument Samples."
+      },
+      "note": "This pair flips the question: here the attacks differ (the oboe speaks about three times faster) while the median centroids are almost identical. If the two still sound different in brightness to you, the single number is hiding something: look at how the energy is spread across the harmonics in each spectrogram, not just where its center falls."
+    },
+    {
+      "id": "pitch-trap",
+      "label": "Pitch trap: two marimba notes",
+      "a": {
+        "file": "255693__sgossner__marimba-f4.wav",
+        "name": "Marimba F4",
+        "desc": "One struck note. Freesound #255693 by sgossner.",
+        "duration": 3.2
+      },
+      "b": {
+        "file": "373585__sgossner__marimba-f3-marimba_hit_outrigger_g2_loud_01.wav",
+        "name": "Marimba G3",
+        "desc": "A lower note. Freesound #373585 by sgossner.",
+        "duration": 3.2
+      },
+      "note": "The centroid ratio (about 1.8×) matches the pitch ratio of the two notes almost exactly. Both are recorded by the same person, and a marimba bar sounds close to a pure tone, so its centroid is basically its pitch. A higher note measures \"brighter\" even when the tone colour is the same, which is why the other pairs keep the note the same."
+    }
+  ]
 }

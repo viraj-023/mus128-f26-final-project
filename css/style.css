@@ -51,6 +51,15 @@ h2 { font-size: 1.1rem; margin: 0; }
 .panel-actions { display: flex; gap: 12px; align-items: center; }
 .live { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; min-width: 12ch; }
 .clip-desc { color: var(--muted); font-size: 0.9rem; margin: 4px 0 8px; min-height: 1.2em; }
+.clip-warn {
+  font-size: 0.85rem; margin: 0 0 8px; padding: 6px 10px; border-radius: 6px;
+  border-left: 3px solid var(--median); background: color-mix(in srgb, var(--median) 12%, transparent);
+}
+.clip-warn[hidden] { display: none; }
+.upload-tips { display: block; margin-top: 4px; }
+.pair-note { color: var(--muted); font-size: 0.9rem; margin: 6px 0 0; }
+.pair-note:empty { display: none; }
+body.concealed .pair-note { visibility: hidden; }
 .tag {
   display: inline-block; width: 1.6em; text-align: center; border-radius: 6px; color: #fff; font-weight: 700;
 }

@@ -1,0 +1,3 @@
+# Original multi-note / full-length source files; the app uses the trimmed WAVs cut from them.
+audio/*.aiff
+audio/*.aif

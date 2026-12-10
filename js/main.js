@@ -11,12 +11,16 @@ const ui = {
   audibleDb: $('#audibleDb'),
   audibleOut: $('#audibleOut'),
   verdict: $('#verdict'),
+  pairNote: $('#pairNote'),
   listenFirst: $('#listenFirst'),
   guessButtons: [...document.querySelectorAll('#guess button[data-guess]')],
   guessResult: $('#guessResult'),
 };
 
 let guess = null; // 'A' | 'B' | 'same' once the listener has answered
+
+// Median centroids within this ratio count as "about the same" (used by both the verdict and the guess check).
+const SAME_RATIO = 1.1;
 
 const slots = {
   A: makeSlot($('#panelA')),
@@ -30,6 +34,7 @@ function makeSlot(panel) {
     env: $('canvas.env', panel),
     name: $('.clip-name', panel),
     desc: $('.clip-desc', panel),
+    warn: $('.clip-warn', panel),
     live: $('.live-centroid', panel),
     play: $('button.play', panel),
     upload: $('label.upload input', panel),
@@ -122,8 +127,10 @@ function redraw() {
 function updateResults() {
   const a = slots.A.summary, b = slots.B.summary;
   const set = (id, txt) => { $('#' + id).textContent = txt; };
-  set('attA', a ? a.attackMs.toFixed(0) + ' ms' : '—');
-  set('attB', b ? b.attackMs.toFixed(0) + ' ms' : '—');
+  // The envelope moves in 2.5 ms steps, so anything shorter than ~3 ms is "instant" at this resolution.
+  const ms = (x) => (x.attackMs < 3 ? '< 3 ms' : x.attackMs.toFixed(0) + ' ms');
+  set('attA', a ? ms(a) : '—');
+  set('attB', b ? ms(b) : '—');
   set('cenA', a ? formatHz(a.medianCentroid) : '—');
   set('cenB', b ? formatHz(b.medianCentroid) : '—');
   const spread = (x) => (x ? `${formatHz(x.p10Centroid)} – ${formatHz(x.p90Centroid)}` : '—');
@@ -143,7 +150,9 @@ function updateResults() {
     (attackSimilar ? 'Attack times are similar. ' : 'Attack times differ noticeably. ') +
     (bigRatio >= 1.25
       ? `${brighter} is measurably brighter (median centroid ${bigRatio.toFixed(1)}× higher).`
-      : 'Their median centroids are close, so brightness is similar by this measure.');
+      : bigRatio >= SAME_RATIO
+        ? `${brighter} is slightly brighter by this measure (median centroid ${bigRatio.toFixed(2)}× higher).`
+        : 'Their median centroids are within 10%, so brightness is similar by this measure.');
 }
 
 // ---- clips ------------------------------------------------------------------------------
@@ -216,6 +225,7 @@ async function loadPair(pair) {
   stopPlayback();
   resetGuess();
   ui.verdict.textContent = 'Analysing…';
+  ui.pairNote.textContent = pair.note || '';
   for (const key of ['A', 'B']) {
     const spec = pair[key.toLowerCase()];
     const s = slots[key];
@@ -227,6 +237,7 @@ async function loadPair(pair) {
     } catch (err) {
       console.error(err);
       s.clip = s.analysis = s.summary = null;
+      showWarnings(key);
       s.desc.textContent = '⚠ ' + err.message;
     }
   }
@@ -241,6 +252,29 @@ function setClip(key, clip) {
   s.analysis = analyze(clip.samples, clip.sr);
   s.summary = summarize(s.analysis, +ui.audibleDb.value);
   s.play.disabled = false;
+  showWarnings(key);
+}
+
+/** Tell the listener when a clip breaks the assumptions the measurements rely on. */
+function showWarnings(key) {
+  const s = slots[key];
+  const a = s.analysis;
+  const msgs = [];
+  if (a && a.noise.noisy) {
+    msgs.push(`Background noise is only ${Math.round(-a.noise.db)} dB below the peak. Noise raises the centroid, ` +
+      'so this clip may measure brighter than it sounds. Try a quieter recording, or lower the Audible part slider.');
+  }
+  if (a && a.hfIsNoise && !a.noise.noisy) {
+    msgs.push('The treble in this clip barely fades as the note fades, so it is probably background hiss, ' +
+      'not the instrument. Hiss raises the centroid, so this clip may measure brighter than it sounds.');
+  }
+  if (a && a.envelope.extraNotes > 0) {
+    const n = a.envelope.extraNotes + 1;
+    msgs.push(`This clip seems to hold ${n} notes. Attack time is measured on the first note only, ` +
+      'but the median centroid mixes all of them. A single note per clip compares best.');
+  }
+  s.warn.textContent = msgs.map((m) => '⚠ ' + m).join(' ');
+  s.warn.hidden = msgs.length === 0;
 }
 
 // ---- upload -------------------------------------------------------------------------------
@@ -259,10 +293,12 @@ async function uploadClip(key, file) {
     console.error(err);
     s.clip = s.analysis = s.summary = null;
     s.play.disabled = true;
+    showWarnings(key);
     s.desc.textContent = '⚠ Could not decode this file. Try WAV or MP3.';
   }
   if (!ui.pairSelect.querySelector('option[value="custom"]')) ui.pairSelect.add(new Option('Your uploads', 'custom'));
   ui.pairSelect.value = 'custom';
+  ui.pairNote.textContent = '';
   resetGuess();
   updateResults();
   redraw();
@@ -290,7 +326,7 @@ function makeGuess(g) {
     btn.classList.toggle('picked', btn.dataset.guess === g);
   }
   const ratio = b.medianCentroid / a.medianCentroid;
-  const truth = ratio >= 1.1 ? 'B' : ratio <= 1 / 1.1 ? 'A' : 'same';
+  const truth = ratio >= SAME_RATIO ? 'B' : ratio <= 1 / SAME_RATIO ? 'A' : 'same';
   const said = g === 'same' ? 'about the same' : `${g} is brighter`;
   const measured = truth === 'same'
     ? `the median centroids are within 10% of each other (${formatHz(a.medianCentroid)} vs ${formatHz(b.medianCentroid)})`
