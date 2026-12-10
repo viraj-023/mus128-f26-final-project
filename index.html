@@ -42,12 +42,6 @@
         <select id="pairSelect"></select>
       </label>
       <label class="check"><input type="checkbox" id="listenFirst" checked> Listen first (hide analysis until I guess)</label>
-      <label class="check"><input type="checkbox" id="logFreq" checked> Log frequency axis</label>
-      <label class="check"><input type="checkbox" id="showMedian" checked> Show median centroid</label>
-      <label class="range">
-        <span>Audible part: frames within <output id="audibleOut">40</output> dB of the loudest</span>
-        <input type="range" id="audibleDb" min="20" max="70" step="5" value="40">
-      </label>
     </section>
 
     <section class="panels">
@@ -168,6 +162,16 @@
       </details>
     </section>
     </div>
+
+    <section class="controls view-controls" aria-label="Plot settings">
+      <span class="bar-title">Plot settings</span>
+      <label class="check"><input type="checkbox" id="logFreq" checked> Log frequency axis</label>
+      <label class="check"><input type="checkbox" id="showMedian" checked> Show median centroid</label>
+      <label class="range">
+        <span title="Frames this many dB below the loudest frame still count as audible">Audible part: within <output id="audibleOut">40</output> dB of the loudest</span>
+        <input type="range" id="audibleDb" min="20" max="70" step="5" value="40">
+      </label>
+    </section>
   </main>
 
   <footer>
