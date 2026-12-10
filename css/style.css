@@ -39,18 +39,9 @@ h2 { font-size: 1.1rem; margin: 0; }
   margin-bottom: 16px;
 }
 .controls select { margin-left: 6px; font: inherit; padding: 4px 6px; }
-/* Plot settings: pinned to the bottom of the window while you scroll, so they are always at hand
-   while looking at the plots; at the end of the page the bar settles into place. */
-.view-controls {
-  position: sticky; bottom: 0; z-index: 10; margin: 16px 0 0;
-  border-bottom-left-radius: 0; border-bottom-right-radius: 0;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
-}
+/* Plot settings: at the end of the page, below the measurements and the explanation. */
+.view-controls { margin: 16px 0 0; }
 .view-controls .bar-title { font-weight: 600; }
-/* On phones the bar wraps to several lines and would cover too much of the plots: leave it at the end of the page. */
-@media (max-width: 640px) {
-  .view-controls { position: static; border-radius: 10px; box-shadow: none; }
-}
 .controls .check { display: flex; gap: 6px; align-items: center; }
 .controls .range { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.9rem; color: var(--muted); }
 .controls .range output { font-weight: 600; color: var(--text); }
