@@ -91,7 +91,7 @@
     },
     {
       "id": "oboe-clarinet",
-      "label": "Reverse test: oboe vs. E♭ clarinet, same note",
+      "label": "Trick: oboe vs. E♭ clarinet (attacks differ on purpose)",
       "a": {
         "file": "oboe_Eb5_ff.wav",
         "name": "Oboe E♭5, ff",
@@ -103,11 +103,13 @@
         "name": "E♭ clarinet E♭5, ff",
         "desc": "The same note. University of Iowa Musical Instrument Samples."
       },
-      "note": "This pair flips the question: here the attacks differ (the oboe speaks about three times faster) while the median centroids are almost identical. If the two still sound different in brightness to you, the single number is hiding something: look at how the energy is spread across the harmonics in each spectrogram, not just where its center falls."
+      "note": "Trick pair. This pair flips the question: here the attacks differ (the oboe speaks about three times faster) while the median centroids are almost identical. If the two still sound different in brightness to you, the single number is hiding something: look at how the energy is spread across the harmonics in each spectrogram, not just where its center falls.",
+      "group": "trick",
+      "hint": "A trick pair. Unlike the main pairs, these two sounds start differently: the oboe's attack is about three times faster. It is here to test whether a different attack changes what you hear as brightness."
     },
     {
       "id": "pitch-trap",
-      "label": "Pitch trap: two marimba notes",
+      "label": "Trick: two marimba notes at different pitches",
       "a": {
         "file": "255693__sgossner__marimba-f4.wav",
         "name": "Marimba F4",
@@ -120,7 +122,9 @@
         "desc": "A lower note. Freesound #373585 by sgossner.",
         "duration": 3.2
       },
-      "note": "The centroid ratio (about 1.8×) matches the pitch ratio of the two notes almost exactly. Both are recorded by the same person, and a marimba bar sounds close to a pure tone, so its centroid is basically its pitch. A higher note measures \"brighter\" even when the tone colour is the same, which is why the other pairs keep the note the same."
+      "note": "Trick pair. The centroid ratio (about 1.8×) matches the pitch ratio of the two notes almost exactly. Both are recorded by the same person, and a marimba bar sounds close to a pure tone, so its centroid is basically its pitch. A higher note measures \"brighter\" even when the tone colour is the same, which is why the other pairs keep the note the same.",
+      "group": "trick",
+      "hint": "A trick pair. Unlike the main pairs, these are two different notes, and their attacks differ too. It is here to show what happens to the centroid when only the pitch changes."
     }
   ]
 }

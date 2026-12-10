@@ -186,3 +186,10 @@ body:not(.listen-first) .guess { display: none; }
 .table-wrap { overflow-x: auto; }
 tr.sub th, tr.sub td { color: var(--muted); font-size: 0.9rem; }
 .verdict.match { font-weight: 600; }
+
+/* Shown under the pair menu when a trick pair is selected */
+.pair-hint {
+  flex-basis: 100%; margin: 0; font-size: 0.9rem; padding: 6px 10px; border-radius: 6px;
+  border-left: 3px solid var(--accent-b); background: color-mix(in srgb, var(--accent-b) 12%, transparent);
+}
+.pair-hint[hidden] { display: none; }

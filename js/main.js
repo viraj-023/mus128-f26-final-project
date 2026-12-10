@@ -13,6 +13,7 @@ const ui = {
   audibleOut: $('#audibleOut'),
   verdict: $('#verdict'),
   pairNote: $('#pairNote'),
+  pairHint: $('#pairHint'),
   timbreCanvas: $('#timbreCanvas'),
   timbreSummary: $('#timbreSummary'),
   addAll: $('#addAllClips'),
@@ -292,7 +293,8 @@ async function fileClip(spec) {
 const SYNTH_PAIR = {
   id: 'synth',
   label: 'Control: same note, dull vs. bright filter (synthesized)',
-  a: { name: 'Sawtooth, low-pass 800 Hz', desc: '220 Hz sawtooth, 20 ms attack, filtered to sound dull.', synth: 800 },
+  a: { name: 'Sawtooth, low-pass 800 Hz', desc: 'A synthesized 220 Hz sawtooth wave: a buzzy electronic tone that contains every ' +
+    'harmonic, the classic raw sound of analogue synthesizers. 20 ms attack, filtered to remove most high harmonics so it sounds dull.', synth: 800 },
   b: { name: 'Sawtooth, low-pass 8 kHz', desc: 'Identical note and envelope, filtered to keep the bright harmonics.', synth: 8000 },
   note: 'The control case. These tones are synthesized, so their timbre never changes: every frame has the ' +
     'same centroid, and the white centroid line sits right on top of the dashed median line. This is the one ' +
@@ -318,6 +320,8 @@ async function loadPair(pair) {
   resetGuess();
   ui.verdict.textContent = 'Analysing…';
   ui.pairNote.textContent = pair.note || '';
+  ui.pairHint.textContent = pair.hint || '';
+  ui.pairHint.hidden = !pair.hint;
   for (const key of ['A', 'B']) {
     const spec = pair[key.toLowerCase()];
     const s = slots[key];
@@ -394,6 +398,7 @@ async function uploadClip(key, file) {
   if (!ui.pairSelect.querySelector('option[value="custom"]')) ui.pairSelect.add(new Option('Your uploads', 'custom'));
   ui.pairSelect.value = 'custom';
   ui.pairNote.textContent = '';
+  ui.pairHint.hidden = true;
   resetGuess();
   updateResults();
   redraw();
@@ -473,7 +478,20 @@ window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer
   for (const s of Object.values(slots)) s.play.disabled = true;
   await loadManifest();
   ui.pairSelect.innerHTML = '';
-  for (const p of pairs) ui.pairSelect.add(new Option(p.label, p.id));
+  // Menu groups: the control, the main pairs (the experiment), and the trick pairs (attacks differ on purpose).
+  const groups = [
+    ['Control', (p) => p === SYNTH_PAIR],
+    ['Main pairs: similar attack, different brightness', (p) => p !== SYNTH_PAIR && p.group !== 'trick'],
+    ['Trick pairs: attacks differ on purpose (not like the others)', (p) => p.group === 'trick'],
+  ];
+  for (const [label, test] of groups) {
+    const members = pairs.filter(test);
+    if (!members.length) continue;
+    const og = document.createElement('optgroup');
+    og.label = label;
+    for (const p of members) og.append(new Option(p.label, p.id));
+    ui.pairSelect.append(og);
+  }
   await loadPair(pairs[0]);
 })();
 
