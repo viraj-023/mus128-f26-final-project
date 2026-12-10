@@ -119,7 +119,8 @@
       <ul>
         <li><b>Spectrogram</b> (top): time left→right, frequency bottom→top, brighter color = more energy.</li>
         <li><b>White line</b>: spectral centroid, frame by frame, counting only 40 Hz – 10 kHz so background hiss
-          can't drag it up. Faded where the sound is below the audible threshold.</li>
+          can't drag it up. Faded where the sound is below the audible threshold. During playback the line is
+          traced live, with a dot marking the centroid at that moment; the whole line returns when playback stops.</li>
         <li><b class="c-median">Dashed line</b>: the median centroid, the single number in the table.</li>
         <li><b>Envelope</b> (bottom): loudness over time. The shaded region runs from <b class="c-onset">onset</b>
           (10% of the first note's peak level) to the <b class="c-peak">peak</b> (the moment it first reaches 90%), and

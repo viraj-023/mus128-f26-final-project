@@ -190,7 +190,9 @@ export function drawSpectrogram(canvas, a, summary, opts) {
   ctx.textBaseline = 'top';
   for (const t of timeTicks(opts.tMax)) ctx.fillText(t + 's', xOf(t), r.y + r.h + 4);
 
-  // centroid curve: bold where audible, faint elsewhere
+  // centroid curve: bold where audible, faint elsewhere.
+  // During playback it is traced live: only the part up to the playhead is drawn.
+  const until = opts.playTime == null ? Infinity : opts.playTime;
   ctx.lineJoin = 'round';
   for (const pass of ['shadow', 'line']) {
     for (const aud of [0, 1]) {
@@ -199,6 +201,7 @@ export function drawSpectrogram(canvas, a, summary, opts) {
       for (let f = 0; f < a.nFrames; f++) {
         const c = a.centroid[f];
         const t = a.frameTimes[f];
+        if (t > until) break;
         if (!Number.isFinite(c) || summary.audible[f] !== aud || t > opts.tMax) { pen = false; continue; }
         const x = xOf(t), y = yOf(c);
         if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y);
@@ -233,6 +236,21 @@ export function drawSpectrogram(canvas, a, summary, opts) {
   }
 
   drawPlayhead(ctx, r, opts, xOf);
+
+  // the centroid "right now": a dot where the traced line meets the playhead
+  if (opts.playTime != null) {
+    const f = Math.min(a.nFrames - 1, Math.max(0, Math.round((opts.playTime * a.sr - a.fftSize / 2) / a.hop)));
+    const c = a.centroid[f];
+    if (Number.isFinite(c) && summary.audible[f] && a.frameTimes[f] <= opts.tMax) {
+      ctx.beginPath();
+      ctx.arc(xOf(opts.playTime), yOf(c), 5, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#4dabf7';
+      ctx.stroke();
+    }
+  }
 }
 
 function drawPlayhead(ctx, r, opts, xOf) {
