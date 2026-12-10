@@ -77,6 +77,7 @@ are cut into single-note WAVs first (the AIFF originals are git-ignored).
 | `js/fft.js` | Radix-2 FFT |
 | `js/analysis.js` | STFT, centroid, envelope, attack time, median and percentiles |
 | `js/render.js` | Spectrogram, centroid overlay, envelope markers, playhead |
+| `js/timbre.js` | The "small timbre space" chart (attack time vs. median centroid) |
 | `js/main.js` | Loading clips, upload, playback, listen-first mode, results |
 
 No frameworks or build step. Everything is plain HTML, CSS and JavaScript using the Web Audio API.

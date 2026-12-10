@@ -96,9 +96,31 @@ thead th { color: var(--muted); font-weight: 600; }
 }
 .results .intro { color: var(--muted); font-size: 0.95rem; margin: 6px 0 0; }
 .results th { font-size: 0.95rem; }
-.legend h3 { font-size: 1rem; margin: 16px 0 4px; }
-.legend p { margin: 0 0 8px; line-height: 1.6; }
-.legend .hides { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+.legend .intro { color: var(--muted); font-size: 0.95rem; margin: 6px 0 4px; }
+.legend p, .timbre p { line-height: 1.6; }
+
+/* Collapsible topics ("Reading the plots", timbre-space background) */
+details.topic { border-top: 1px solid var(--border); padding: 10px 0 2px; }
+details.topic:last-child { border-bottom: 1px solid var(--border); }
+details.topic summary { cursor: pointer; font-weight: 600; }
+details.topic p { margin: 8px 0; }
+.legend .hides { margin-top: 0; }
+
+/* Timbre space */
+.timbre {
+  margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px;
+}
+.timbre .intro { color: var(--muted); font-size: 0.95rem; margin: 6px 0 12px; max-width: 80ch; }
+.timbre-layout { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) { .timbre-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+#timbreCanvas { background: var(--bg); }
+.timbre-side p { margin: 0 0 10px; }
+.timbre-side .small { color: var(--muted); font-size: 0.9rem; }
+.small-btn {
+  font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer; margin-bottom: 10px;
+}
+.small-btn:disabled { opacity: 0.6; cursor: default; }
 .c-median { color: var(--median); }
 .c-onset { color: var(--onset); }
 .c-peak { color: var(--peak); }

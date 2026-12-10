@@ -1,6 +1,7 @@
 // App wiring: load a pair of clips, analyse them, draw them, and play them back.
 import { toMono, analyze, summarize, frameAt, MAX_SECONDS } from './analysis.js';
 import { drawSpectrogram, drawEnvelope, formatHz } from './render.js';
+import { drawTimbreSpace, hitTest } from './timbre.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -12,6 +13,9 @@ const ui = {
   audibleOut: $('#audibleOut'),
   verdict: $('#verdict'),
   pairNote: $('#pairNote'),
+  timbreCanvas: $('#timbreCanvas'),
+  timbreSummary: $('#timbreSummary'),
+  addAll: $('#addAllClips'),
   listenFirst: $('#listenFirst'),
   guessButtons: [...document.querySelectorAll('#guess button[data-guess]')],
   guessResult: $('#guessResult'),
@@ -136,6 +140,7 @@ function updateResults() {
   const spread = (x) => (x ? `${formatHz(x.p10Centroid)} – ${formatHz(x.p90Centroid)}` : '—');
   set('sprA', spread(a));
   set('sprB', spread(b));
+  drawTimbre();
   if (!a || !b) { set('attD', '—'); set('cenD', '—'); ui.verdict.textContent = ''; return; }
 
   const dAtt = b.attackMs - a.attackMs;
@@ -153,6 +158,87 @@ function updateResults() {
       : bigRatio >= SAME_RATIO
         ? `${brighter} is slightly brighter by this measure (median centroid ${bigRatio.toFixed(2)}× higher).`
         : 'Their median centroids are within 10%, so brightness is similar by this measure.');
+}
+
+// ---- timbre space ------------------------------------------------------------------------
+// Every clip analysed this visit, so the chart fills in as you explore. id -> { label, analysis }
+const seen = new Map();
+let timbreHover = null;
+
+function clipIdentity(spec) {
+  if (spec.synth) return { id: `synth:${spec.synth}`, label: spec.name };
+  return { id: `file:${spec.file}:${spec.start || 0}:${spec.duration || ''}`, label: spec.name || spec.file };
+}
+
+function timbrePoints() {
+  const db = +ui.audibleDb.value;
+  const pts = [];
+  const current = new Set();
+  for (const key of ['A', 'B']) {
+    const s = slots[key];
+    if (!s.summary) continue;
+    if (s.clip && s.clip.id) current.add(s.clip.id);
+    pts.push(point(s.name.textContent, s.summary, key));
+  }
+  for (const [id, c] of seen) {
+    if (current.has(id)) continue;
+    if (c.db !== db) { c.summary = summarize(c.analysis, db); c.db = db; }
+    pts.push(point(c.label, c.summary, 'other'));
+  }
+  return pts;
+}
+
+function point(label, x, role) {
+  return { label, role, attackMs: x.attackMs, median: x.medianCentroid, p10: x.p10Centroid, p90: x.p90Centroid };
+}
+
+function drawTimbre() {
+  const pts = timbrePoints().filter((p) => Number.isFinite(p.median));
+  drawTimbreSpace(ui.timbreCanvas, pts, timbreHover);
+  ui.timbreSummary.textContent = timbreSentence();
+}
+
+/** One sentence on the shape of the A–B step: up/down is brightness, left/right is attack. */
+function timbreSentence() {
+  const a = slots.A.summary, b = slots.B.summary;
+  if (!a || !b) return '';
+  const dAtt = Math.abs(b.attackMs - a.attackMs);
+  const attackSimilar = dAtt <= Math.max(10, 0.2 * Math.max(a.attackMs, b.attackMs));
+  const ratio = Math.max(b.medianCentroid / a.medianCentroid, a.medianCentroid / b.medianCentroid);
+  const brightDiffers = ratio >= SAME_RATIO;
+  if (attackSimilar && brightDiffers) {
+    return `A and B sit almost directly above one another: similar attack, but one is ${ratio.toFixed(1)}× brighter. ` +
+      'That vertical step is exactly what this experiment looks for.';
+  }
+  if (!attackSimilar && !brightDiffers) {
+    return 'A and B sit side by side: their attacks differ, but their brightness is about the same. ' +
+      'This is the reverse of the main experiment.';
+  }
+  if (!attackSimilar && brightDiffers) {
+    return 'A and B are apart diagonally: they differ in both attack and brightness, so either could explain ' +
+      'a difference you hear.';
+  }
+  return 'A and B land almost on the same spot: by these two measurements they are nearly alike.';
+}
+
+/** Analyse every built-in clip (without playing it) so the chart shows the whole collection. */
+async function addAllClips() {
+  ui.addAll.disabled = true;
+  const specs = pairs.flatMap((p) => [p.a, p.b]);
+  let done = 0;
+  for (const spec of specs) {
+    done++;
+    const { id, label } = clipIdentity(spec);
+    if (seen.has(id)) continue;
+    ui.addAll.textContent = `Analysing ${done} of ${specs.length}…`;
+    try {
+      const clip = spec.synth ? await synthClip(spec.synth) : await fileClip(spec);
+      normalize(clip.samples, 0.8);
+      seen.set(id, { label, analysis: analyze(clip.samples, clip.sr) });
+      drawTimbre();
+    } catch (err) { console.error(err); }
+  }
+  ui.addAll.textContent = 'All sample sounds added';
 }
 
 // ---- clips ------------------------------------------------------------------------------
@@ -239,6 +325,7 @@ async function loadPair(pair) {
     s.desc.textContent = spec.desc || '';
     try {
       const clip = spec.synth ? await synthClip(spec.synth) : await fileClip(spec);
+      Object.assign(clip, clipIdentity(spec));
       setClip(key, clip);
     } catch (err) {
       console.error(err);
@@ -258,6 +345,7 @@ function setClip(key, clip) {
   s.analysis = analyze(clip.samples, clip.sr);
   s.summary = summarize(s.analysis, +ui.audibleDb.value);
   s.play.disabled = false;
+  if (clip.id) seen.set(clip.id, { label: clip.label, analysis: s.analysis });
   showWarnings(key);
 }
 
@@ -292,6 +380,7 @@ async function uploadClip(key, file) {
   try {
     const decoded = await getCtx().decodeAudioData(await file.arrayBuffer());
     const clip = toMono(decoded);
+    Object.assign(clip, { id: `upload:${file.name}:${file.size}`, label: `${file.name} (your upload)` });
     const cut = decoded.duration > MAX_SECONDS ? ` (first ${MAX_SECONDS} s of ${decoded.duration.toFixed(1)} s analysed)` : '';
     setClip(key, clip);
     s.desc.textContent = 'Your upload' + cut + '. It stays on your computer.';
@@ -366,9 +455,17 @@ for (const key of Object.keys(slots)) {
   });
 }
 ui.listenFirst.addEventListener('change', updateConcealed);
+ui.addAll.addEventListener('click', addAllClips);
+// pointermove covers the mouse; pointerdown lets a tap show the label on touch screens
+for (const type of ['pointermove', 'pointerdown']) ui.timbreCanvas.addEventListener(type, (e) => {
+  const rect = ui.timbreCanvas.getBoundingClientRect();
+  const hit = hitTest(ui.timbreCanvas, e.clientX - rect.left, e.clientY - rect.top);
+  if (hit?.p !== timbreHover?.p) { timbreHover = hit; drawTimbre(); }
+});
+ui.timbreCanvas.addEventListener('pointerleave', () => { if (timbreHover) { timbreHover = null; drawTimbre(); } });
 for (const btn of ui.guessButtons) btn.addEventListener('click', () => makeGuess(btn.dataset.guess));
 let resizeTimer;
-window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 100); });
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { redraw(); drawTimbre(); }, 100); });
 
 // ---- start ---------------------------------------------------------------------------------
 (async function init() {

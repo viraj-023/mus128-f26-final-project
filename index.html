@@ -132,39 +132,48 @@
 
     <section class="legend" aria-label="How to read the plots">
       <h2>Reading the plots</h2>
+      <p class="intro">Open any topic below for a fuller explanation.</p>
 
-      <h3>The spectrogram</h3>
-      <p>The large dark plot is a spectrogram: a picture of which frequencies are present at each moment. Time runs
+      <details class="topic">
+        <summary>The spectrogram</summary>
+        <p>The large dark plot is a spectrogram: a picture of which frequencies are present at each moment. Time runs
         from left to right and pitch from low (bottom) to high (top). The app cuts the sound into short overlapping
         slices of about 45 ms (called frames) and measures how strong each frequency is in every slice. That strength is shown as
         colour, on a decibel scale relative to the loudest point in the clip. Black means nothing is there (80 dB or
         more below the peak), purple is faint, red and orange are strong, and pale yellow is the strongest. A pitched
         note shows up as a stack of horizontal stripes: the lowest is the fundamental and the ones above it are its
         harmonics. A bright sound keeps more colour high up in that stack.</p>
+      </details>
 
-      <h3>The white line: the spectral centroid</h3>
-      <p>For every slice, the app works out the spectrum's "centre of mass": the average frequency, with each
+      <details class="topic">
+        <summary>The white line: the spectral centroid</summary>
+        <p>For every slice, the app works out the spectrum's "centre of mass": the average frequency, with each
         frequency weighted by how strong it is. That is the spectral centroid, and the white line traces it over
         time. When the high harmonics are strong, the balance point rises and the sound tends to be heard as
         brighter. Only 40 Hz to 10 kHz is counted, so faint background hiss in the top octave can't drag the line
         upward. The line turns faint where the sound has dropped below the <i>Audible part</i> threshold; those
         slices are left out of the summary. While a clip plays, the line is drawn in step with the sound, and a dot
         marks the centroid at that moment.</p>
+      </details>
 
-      <h3>The dashed line: one number for the whole clip</h3>
-      <p>The <b class="c-median">dashed orange line</b> is the median of the white line over the audible slices.
+      <details class="topic">
+        <summary>The dashed line: one number for the whole clip</summary>
+        <p>The <b class="c-median">dashed orange line</b> is the median of the white line over the audible slices.
         This is the "brightness" number in the table. Using the median rather than the average stops a few unusual
         slices, such as a noisy click at the start, from moving it much.</p>
+      </details>
 
-      <h3>The loudness strip: attack time</h3>
-      <p>The grey shape under the spectrogram shows how loud the sound is over time, smoothed over 20 ms. The
+      <details class="topic">
+        <summary>The loudness strip: attack time</summary>
+        <p>The grey shape under the spectrogram shows how loud the sound is over time, smoothed over 20 ms. The
         attack is the shaded span between the two markers. It begins at the <b class="c-onset">green</b> onset,
         where the first note reaches 10% of its peak loudness, and ends at the <b class="c-peak">red</b> marker,
         where it first reaches 90%. Ending at 90% rather than at the very top matters for held notes, which often
         keep swelling slowly long after they have audibly begun. Rumble below 40 Hz, which you can't hear, is
         filtered out first so that it can't distort the curve.</p>
+      </details>
 
-      <details class="hides" open>
+      <details class="topic hides">
         <summary>What does the single number hide?</summary>
         <p>The median centroid squeezes a whole sound into one value. Compare it with the white line: most acoustic
           sounds start bright and get darker as high harmonics die away faster than low ones, so the centroid
@@ -180,6 +189,39 @@
       </details>
     </section>
     </div>
+
+    <section class="timbre" aria-label="Timbre space">
+      <h2>A small timbre space</h2>
+      <p class="intro">This chart puts the two measurements together. Each sound becomes a point: attack time runs
+        across (further right is slower) and median centroid runs up (higher is brighter). Both axes are logarithmic,
+        so equal distances mean equal ratios. A pair that fits the experiment is a <i>vertical</i> step: the same
+        distance across, a different height.</p>
+      <div class="timbre-layout">
+        <div class="viz">
+          <canvas id="timbreCanvas" height="340"></canvas>
+          <div class="cover">Hidden while you listen. Make your guess above first.</div>
+        </div>
+        <div class="timbre-side">
+          <p id="timbreSummary" class="analysis-only"></p>
+          <p class="small">The coloured bars on <b>A</b> and <b>B</b> show the centroid's range (10th to 90th
+            percentile), so you can see how far each sound's brightness wanders around its median. Grey dots are other
+            sounds you have loaded this visit; hover over any point to see what it is.</p>
+          <button type="button" id="addAllClips" class="small-btn">Add all sample sounds</button>
+          <details class="topic">
+            <summary>Where this idea comes from</summary>
+            <p>In a classic study, John Grey (1977) asked listeners how similar pairs of instrument tones sounded,
+              with pitch, loudness and length matched, and used a technique called multidimensional scaling to
+              place the tones in a three-dimensional "timbre space". Tones heard as similar ended up close together.
+              One of the dimensions he found tracked how the energy is spread across the spectrum, which later work
+              (Grey &amp; Gordon, 1978) tied to the spectral centroid. Later studies, such as McAdams and colleagues
+              (1995), also found a dimension for attack time, measured on a logarithmic scale.</p>
+            <p>This chart borrows the idea but not the method. Grey's space came from what listeners heard; this one
+              places each sound where two measurements say it belongs. Comparing the two is the point: when the
+              chart and your ear disagree, the measurements are leaving something out.</p>
+          </details>
+        </div>
+      </div>
+    </section>
 
     <section class="controls view-controls" aria-label="Plot settings">
       <span class="bar-title">Plot settings</span>
